@@ -11,19 +11,19 @@ task_time(1,3;2,1;3,4;4,5;5,9). % task_time(1, 3). etc.
 group(2..4, g1). % tasks 2,3,4 in group 1 
 group_conflict(5, g1). % task 5 conflicts with g1
 
-% Each task is assigned to exactly one worker
+% Each task is assigned exactly once (hence, to exactly one worker, since the counted atoms differ only in W)
 { assigned(T, W): worker(W) } == 1 :- task(T).
 
-% T is assigned to W if T2 is assigned to W and T, T2 share a group
+% T2 is assigned to W if T1 is assigned to W and T1, T2 share a group
 % Each task is assigned to one worker 
 %  => assigns whole group on same worker
-assigned(T, W) :- assigned(T2, W), group(T, G), group(T2, G).
+assigned(T2, W) :- assigned(T1, W), group(T1, G), group(T2, G).
 
 % Integrity constraint: CANNOT be the case that two tasks, 
 % where one is in group G and the other conflicts with G, 
 % share a worker.
-:- assigned(T, W), assigned(T2, W), 
-   group(T, G), group_conflict(T2, G).
+:- assigned(T1, W), assigned(T2, W), 
+   group(T1, G), group_conflict(T2, G).
 
 % Total time each worker takes to complete all tasks
 time(W, N) :- worker(W), 
